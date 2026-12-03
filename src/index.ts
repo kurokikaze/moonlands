@@ -3045,7 +3045,7 @@ export class State {
 
 										const allPrompts = preparedEffects.filter(testablePromptFilter);
 
-										const allPromptsAreDoable = allPrompts.every(promptAction => {
+										const allPromptsAreDoable = this.promptValidator.checkPrompts(cardItself, preparedEffects, false, 0, player, cardItself.id) && allPrompts.every(promptAction => {
 											switch (promptAction.promptType) {
 												case PROMPT_TYPE_SINGLE_CREATURE:
 													return this.getZone(ZONE_TYPE_IN_PLAY).cards.filter(card => card.card.type === TYPE_CREATURE).length >=

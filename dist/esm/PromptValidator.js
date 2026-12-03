@@ -1,4 +1,4 @@
-import { TYPE_CREATURE, TYPE_RELIC, PROMPT_TYPE_SINGLE_CREATURE, PROMPT_TYPE_SINGLE_MAGI, PROMPT_TYPE_SINGLE_CREATURE_OR_MAGI, PROMPT_TYPE_RELIC, PROMPT_TYPE_OWN_SINGLE_CREATURE, PROMPT_TYPE_SINGLE_CREATURE_FILTERED, PROMPT_TYPE_ANY_CREATURE_EXCEPT_SOURCE, PROMPT_TYPE_CHOOSE_N_CARDS_FROM_ZONE, PROMPT_TYPE_MAGI_WITHOUT_CREATURES, PROMPT_TYPE_POWER_ON_MAGI, RESTRICTION_OWN_CREATURE, RESTRICTION_OPPONENT_CREATURE, COST_X, CARD_COUNT, PROPERTY_CONTROLLER, PROPERTY_POWER_COST, ZONE_TYPE_IN_PLAY, ZONE_TYPE_ACTIVE_MAGI, ACTION_GET_PROPERTY_VALUE, ACTION_ENTER_PROMPT, } from './const.js';
+import { TYPE_CREATURE, TYPE_RELIC, PROMPT_TYPE_SINGLE_CREATURE, PROMPT_TYPE_SINGLE_MAGI, PROMPT_TYPE_SINGLE_CREATURE_OR_MAGI, PROMPT_TYPE_RELIC, PROMPT_TYPE_OWN_SINGLE_CREATURE, PROMPT_TYPE_SINGLE_CREATURE_FILTERED, PROMPT_TYPE_ANY_CREATURE_EXCEPT_SOURCE, PROMPT_TYPE_CHOOSE_N_CARDS_FROM_ZONE, PROMPT_TYPE_MAGI_WITHOUT_CREATURES, PROMPT_TYPE_POWER_ON_MAGI, PROMPT_TYPE_DISTRIBUTE_ENERGY_ON_CREATURES, PROMPT_TYPE_DISTRIBUTE_DAMAGE_ON_CREATURES, RESTRICTION_OWN_CREATURE, RESTRICTION_OPPONENT_CREATURE, COST_X, CARD_COUNT, PROPERTY_CONTROLLER, PROPERTY_POWER_COST, ZONE_TYPE_IN_PLAY, ZONE_TYPE_ACTIVE_MAGI, ACTION_GET_PROPERTY_VALUE, ACTION_ENTER_PROMPT, } from './const.js';
 export class PromptValidator {
     constructor(context) {
         this.context = context;
@@ -39,6 +39,7 @@ export class PromptValidator {
             metaValues[`$${action.variable || 'result'}`] = result;
         }
         return preparedActions.slice(firstAction).every(action => {
+            var _a;
             if (action.type !== ACTION_ENTER_PROMPT)
                 return true;
             const namespace = action.generatedBy || generatedBy;
@@ -57,7 +58,12 @@ export class PromptValidator {
             };
             switch (action.promptType) {
                 case PROMPT_TYPE_SINGLE_CREATURE:
-                    return creatures.length > 0;
+                    return creatures.length >= ((_a = action.minimumCreaturesInPlay) !== null && _a !== void 0 ? _a : 1);
+                case PROMPT_TYPE_DISTRIBUTE_ENERGY_ON_CREATURES:
+                case PROMPT_TYPE_DISTRIBUTE_DAMAGE_ON_CREATURES:
+                    // A positive (or not-yet-chosen X) total needs at least one
+                    // eligible recipient. Zero can be resolved with an empty map.
+                    return resolveValue(action.promptParams.amount) === 0 || hasMatchingCard(creatures, action.promptParams);
                 case PROMPT_TYPE_SINGLE_MAGI:
                     return activeMagi().length > 0;
                 case PROMPT_TYPE_SINGLE_CREATURE_OR_MAGI:

@@ -2272,7 +2272,7 @@ export class State {
                                         ];
                                         const testablePromptFilter = (action) => action.type === ACTION_ENTER_PROMPT && testablePrompts.includes(action.promptType);
                                         const allPrompts = preparedEffects.filter(testablePromptFilter);
-                                        const allPromptsAreDoable = allPrompts.every(promptAction => {
+                                        const allPromptsAreDoable = this.promptValidator.checkPrompts(cardItself, preparedEffects, false, 0, player, cardItself.id) && allPrompts.every(promptAction => {
                                             var _a;
                                             switch (promptAction.promptType) {
                                                 case PROMPT_TYPE_SINGLE_CREATURE:
