@@ -80,9 +80,12 @@ export const applyCreateContinuousEffect = function (action, _transform, _state,
             })),
         }),
         staticAbilities,
-        expiration: action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
-            ? { ...action.expiration, turnPlayer: this.getMetaValue(action.turnPlayer, action.generatedBy) }
-            : action.expiration,
+        expiration: {
+            ...action.expiration,
+            ...(action.expiration.turns !== undefined ? { turns: this.getMetaValue(action.expiration.turns, action.generatedBy) } : {}),
+            ...(action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
+                ? { turnPlayer: this.getMetaValue(action.turnPlayer, action.generatedBy) } : {}),
+        },
         player: action.player || 0,
         id,
     };

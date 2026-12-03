@@ -53,8 +53,8 @@ export const applyCreateContinuousEffect = function (action, _transform, _state,
     });
     const continuousEffect = Object.assign(Object.assign({ triggerEffects: action.triggerEffects || [] }, (action.replacementEffects && {
         replacementEffects: action.replacementEffects.map(replacement => (Object.assign(Object.assign({}, replacement), { find: Object.assign(Object.assign({}, replacement.find), { conditions: replacement.find.conditions.map(condition => (Object.assign(Object.assign({}, condition), { objectOne: this.getMetaValue(condition.objectOne, action.generatedBy), objectTwo: this.getMetaValue(condition.objectTwo, action.generatedBy) }))) }) }))),
-    })), { staticAbilities, expiration: action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
-            ? Object.assign(Object.assign({}, action.expiration), { turnPlayer: this.getMetaValue(action.turnPlayer, action.generatedBy) }) : action.expiration, player: action.player || 0, id });
+    })), { staticAbilities, expiration: Object.assign(Object.assign(Object.assign({}, action.expiration), (action.expiration.turns !== undefined ? { turns: this.getMetaValue(action.expiration.turns, action.generatedBy) } : {})), (action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
+            ? { turnPlayer: this.getMetaValue(action.turnPlayer, action.generatedBy) } : {})), player: action.player || 0, id });
     const source = this.getMetaValue(action.source, action.generatedBy) ||
         action.triggerSource || this.getSpellMetadata(action.generatedBy || '').source;
     if (source instanceof CardInGame) {

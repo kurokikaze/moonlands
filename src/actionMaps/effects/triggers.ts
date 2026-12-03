@@ -99,9 +99,12 @@ export const applyCreateContinuousEffect: ActionTransformer<typeof EFFECT_TYPE_C
       })),
     }),
     staticAbilities,
-    expiration: action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
-      ? { ...action.expiration, turnPlayer: this.getMetaValue<number>(action.turnPlayer, action.generatedBy) }
-      : action.expiration,
+    expiration: {
+      ...action.expiration,
+      ...(action.expiration.turns !== undefined ? { turns: this.getMetaValue<number>(action.expiration.turns, action.generatedBy) } : {}),
+      ...(action.expiration.type === EXPIRATION_DURING_PLAYER_TURNS && action.turnPlayer !== undefined
+        ? { turnPlayer: this.getMetaValue<number>(action.turnPlayer, action.generatedBy) } : {}),
+    },
     player: action.player || 0,
     id,
   };
