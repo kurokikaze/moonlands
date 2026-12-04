@@ -21,7 +21,8 @@ describe('Replacement effect cache', () => {
 		const source = sourceCard(true);
 		const effects = source.card.data.replacementEffects;
 		const readEffects = vi.fn(() => effects);
-		Object.defineProperty(source.card.data, 'replacementEffects', { get: readEffects });
+		// Count registry reads, excluding definition copies made by property evaluation.
+		Object.defineProperty(source.card.data, 'replacementEffects', { get: readEffects, enumerable: false });
 		const state = makeState({ inPlay: [source] });
 		const frame = state.beginSearchFrame();
 		expect(state.replaceByReplacementEffect(action)[0]).toMatchObject({ effectType: EFFECT_TYPE_NONE, player: PLAYER });

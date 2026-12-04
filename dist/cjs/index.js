@@ -1103,6 +1103,7 @@ export class State {
             throw new Error('Empty action found in the queue');
         }
         if (replacementFound && replaceWith) {
+            const player = appliedReplacerSelf ? this.modifyByStaticAbilities(appliedReplacerSelf, PROPERTY_CONTROLLER) : 0;
             const resultEffects = appliedReplacerSelf ? replaceWith.map(((appliedReplacerSelf) => (replacementEffect) => {
                 if ('type' in replacementEffect && replacementEffect.type == ACTION_EXIT_PROMPTS) {
                     throw new Error('Cannot replace anything with ACTION_EXIT_PROMPTS');
@@ -1116,7 +1117,7 @@ export class State {
                             appliedReplacerId,
                         ] : previouslyReplacedBy,
                         generatedBy: action.generatedBy || this.nanoid(),
-                        player: appliedReplacerSelf.data.controller,
+                        player,
                     };
                     Object.keys(replacementEffect)
                         .filter(key => !['type', 'effectType'].includes(key))
@@ -1133,7 +1134,7 @@ export class State {
                         appliedReplacerId,
                     ] : previouslyReplacedBy,
                     generatedBy: action.generatedBy || this.nanoid(),
-                    player: appliedReplacerSelf.data.controller,
+                    player,
                 };
                 // prepare %-values on created action
                 Object.keys(replacementEffect)
@@ -1167,7 +1168,7 @@ export class State {
                             },
                         },
                         generatedBy: appliedReplacerId,
-                        player: appliedReplacerSelf ? appliedReplacerSelf.data.controller : 0, // This is strange @todo check if appliedReplacerSelf can be null
+                        player,
                     }];
             }
             else {
@@ -1233,7 +1234,7 @@ export class State {
         for (const registration of this.triggerEffectRegistry.getMatchingTriggers(action)) {
             const replacer = { ...registration.trigger, self: registration.self };
             const triggeredId = registration.kind === 'continuous' ? registration.id : replacer.self.id;
-            const player = registration.kind === 'continuous' ? registration.player : replacer.self.data.controller;
+            const player = registration.kind === 'continuous' ? registration.player : this.modifyByStaticAbilities(replacer.self, PROPERTY_CONTROLLER);
             if (replacer.self)
                 this.setSpellMetaDataField('source', replacer.self, triggeredId);
             if (replacer.self?.card.type === TYPE_CREATURE) {
@@ -1270,9 +1271,7 @@ export class State {
                 effectType: EFFECT_TYPE_TRIGGERED_ABILITY_FINISHED,
                 generatedBy: triggeredId,
             });
-            const allPromptsAreDoable = registration.kind === 'continuous'
-                ? this.promptValidator.checkPrompts(replacer.self, preparedEffects, false, 0, player, triggeredId)
-                : this.checkPrompts(replacer.self, preparedEffects, false, 0);
+            const allPromptsAreDoable = this.promptValidator.checkPrompts(replacer.self, preparedEffects, false, 0, player, triggeredId);
             if (allPromptsAreDoable) {
                 if (replacer.mayEffect) {
                     this.setMayEffectActions(preparedEffects);
