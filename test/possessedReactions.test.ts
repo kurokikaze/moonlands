@@ -31,6 +31,26 @@ function possess(target: CardInGame) {
 }
 
 describe('Reactions after Abaquist changes control', () => {
+	it.each([
+		[1, 0, false], [1, 1, false], [1, 2, true],
+		[2, 0, true], [2, 1, true], [2, 2, true],
+	])('checks captured Kelthet Consume targets after payment (energy %s, donor controller %s)', (energy, donorController, allowed) => {
+		const kelthet = card('Kelthet', 1, energy as number);
+		const state = possess(kelthet);
+		if (donorController) state.getZone(ZONE_TYPE_IN_PLAY).add([card('Quor Pup', donorController as number, 3)]);
+		const power = kelthet.card.data.powers![0];
+		expect(state.checkPrompts(kelthet, power.effects as any, true, 1)).toBe(allowed);
+		state.update({ type: ACTION_POWER, player: 2, source: kelthet, power });
+		expect(state.state.prompt).toBe(allowed);
+		if (allowed) {
+			expect(state.state.promptPlayer).toBe(2);
+		} else {
+			expect(kelthet.data.energy).toBe(energy);
+			expect(kelthet.wasActionUsed('Consume')).toBe(false);
+			expect(state.getZone(ZONE_TYPE_IN_PLAY).cards).toContain(kelthet);
+		}
+	});
+
 	it.each([false, true])('offers Wellisk replacement to its current controller (accept: %s)', useEffect => {
 		const wellisk = card('Wellisk', 1, 3);
 		const state = possess(wellisk);

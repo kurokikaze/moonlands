@@ -4,7 +4,7 @@ export class PromptValidator {
     constructor(context) {
         this.context = context;
     }
-    checkPrompts(source, preparedActions, isPower = false, powerCost = 0, player = source?.data.controller ?? 0, generatedBy = source?.id ?? '') {
+    checkPrompts(source, preparedActions, isPower = false, powerCost = 0, player = source ? this.context.modifyByStaticAbilities(source, PROPERTY_CONTROLLER) : 0, generatedBy = source?.id ?? '') {
         const { getZone, modifyByStaticAbilities, getOpponent, getMetaValue, checkAnyCardForRestrictions } = this.context;
         // Only creatures leave play when paying their last energy. Relic powers are paid by a Magi.
         const sourceLeavesPlay = isPower && source?.card.type === TYPE_CREATURE && source.data.energy <= powerCost;

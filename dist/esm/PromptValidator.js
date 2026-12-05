@@ -5,11 +5,11 @@ export class PromptValidator {
     }
     checkPrompts(source, preparedActions, isPower, powerCost, player, generatedBy) {
         var _a;
-        var _b, _c;
+        var _b;
         if (isPower === void 0) { isPower = false; }
         if (powerCost === void 0) { powerCost = 0; }
-        if (player === void 0) { player = (_b = source === null || source === void 0 ? void 0 : source.data.controller) !== null && _b !== void 0 ? _b : 0; }
-        if (generatedBy === void 0) { generatedBy = (_c = source === null || source === void 0 ? void 0 : source.id) !== null && _c !== void 0 ? _c : ''; }
+        if (player === void 0) { player = source ? this.context.modifyByStaticAbilities(source, PROPERTY_CONTROLLER) : 0; }
+        if (generatedBy === void 0) { generatedBy = (_b = source === null || source === void 0 ? void 0 : source.id) !== null && _b !== void 0 ? _b : ''; }
         const { getZone, modifyByStaticAbilities, getOpponent, getMetaValue, checkAnyCardForRestrictions } = this.context;
         // Only creatures leave play when paying their last energy. Relic powers are paid by a Magi.
         const sourceLeavesPlay = isPower && (source === null || source === void 0 ? void 0 : source.card.type) === TYPE_CREATURE && source.data.energy <= powerCost;
